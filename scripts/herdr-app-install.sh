@@ -2,7 +2,8 @@
 # Install the GSD Mission Control mod into Herdr App and check it.
 # Herdr App may run on this machine or on Windows while the project lives in WSL.
 set -euo pipefail
-SRC=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/herdr-app/gsd-mission-control
+ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+SRC=$ROOT_DIR/herdr-app/gsd-mission-control
 APP=${HERDR_APP_BIN:-}
 HOME_DIR=${HERDR_APP_HOME:-}
 
@@ -24,13 +25,26 @@ mkdir -p "$DEST"
 cp "$SRC/main.js" "$SRC/mod.json" "$DEST/"
 echo "installed: $DEST"
 
+CHROME_DISTRO=
+mod_dirs=("$DEST")
+if [[ ${WSL_DISTRO_NAME:-} == Ubuntu* && ( -z "$APP" || "$APP" == *.exe ) ]]; then
+  CHROME_DISTRO=$WSL_DISTRO_NAME
+  CHROME_SRC=$ROOT_DIR/herdr-app/chrome-launcher
+  CHROME_DEST=$HOME_DIR/mods/chrome-launcher
+  mkdir -p "$CHROME_DEST"
+  cp "$CHROME_SRC/main.js" "$CHROME_SRC/mod.json" "$CHROME_DEST/"
+  mod_dirs+=("$CHROME_DEST")
+  echo "installed: $CHROME_DEST"
+fi
+
 # Layout "GSD Mission Control": the app's current main layout plus a right
 # column with the mod. Generated from the installed main.json so it follows
 # the app version; rerun this script after an app update.
-python3 - "$HOME_DIR" <<'PY'
+python3 - "$HOME_DIR" "$CHROME_DISTRO" <<'PY'
 import json, sys
 from pathlib import Path
 home = Path(sys.argv[1])
+chrome_distro = sys.argv[2]
 main = json.loads((home / "layouts" / "main.json").read_text())
 def find(n, i):
     if n.get("id") == i:
@@ -77,16 +91,31 @@ if old and new:
             f["children"].insert(at, c)
             ids.insert(at, c.get("id"))
             fresh[c.get("id")] = c
+
+if chrome_distro and new:
+    chrome = find(new, "chrome-launcher")
+    if chrome is None:
+        chrome = {"id": "chrome-launcher", "type": "block", "size": {"px": 38}}
+        children = new["children"]
+        footer = next(
+            (i for i, child in enumerate(children) if child.get("id") == "sidebar-footer"),
+            len(children),
+        )
+        children.insert(footer, chrome)
+    chrome["content"] = {"mod": "chrome-launcher", "props": {"distro": chrome_distro}}
+
 out.write_text(json.dumps(main, indent=2))
 print("layout:", out)
 PY
 
 if [[ -x "$APP" ]] || command -v "$APP" >/dev/null 2>&1; then
-  target=$DEST
-  [[ "$APP" == *.exe ]] && target=$(wslpath -w "$DEST")
-  "$APP" check "$target"
+  for mod_dir in "${mod_dirs[@]}"; do
+    target=$mod_dir
+    [[ "$APP" == *.exe ]] && target=$(wslpath -w "$mod_dir")
+    "$APP" check "$target"
+  done
   echo "layout: herdr-app do layout.switch --name gsd-mission-control"
   echo "window: herdr-app do mod.open --name gsd-mission-control"
 else
-  echo "herdr-app binary not found; run 'herdr-app check $DEST' yourself" >&2
+  echo "herdr-app binary not found; run 'herdr-app check' on the installed mod directories" >&2
 fi
