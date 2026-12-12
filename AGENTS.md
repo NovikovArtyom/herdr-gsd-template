@@ -1,5 +1,7 @@
 # Worker instructions (any coding agent)
 
+For requests to install just the Ubuntu WSL and Chrome sidebar buttons, follow [docs/wsl-buttons.md](docs/wsl-buttons.md). Use only the standalone installer. Skip project setup, the overlay and the Mission Control installer.
+
 ## Publication safety (mandatory, read first)
 
 This template is public, and a project made from it may be public too. Every agent working here, including one that only installs or configures something, keeps

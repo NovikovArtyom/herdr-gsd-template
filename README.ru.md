@@ -1,5 +1,7 @@
 # Herdr + GSD template
 
+**Нужны только кнопки Ubuntu WSL и Chrome?** Передайте агенту [инструкцию по отдельной установке](docs/wsl-buttons.md). Установка GSD и Mission Control не требуется.
+
 [English](README.md) | Русский
 
 Публичный шаблон оркестрации разработки по схеме **GSD + herdr-core + несколько coding-агентов**.
