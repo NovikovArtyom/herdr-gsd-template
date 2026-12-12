@@ -32,7 +32,7 @@ if [[ ${WSL_DISTRO_NAME:-} == Ubuntu* && ( -z "$APP" || "$APP" == *.exe ) ]]; th
   CHROME_SRC=$ROOT_DIR/herdr-app/chrome-launcher
   CHROME_DEST=$HOME_DIR/mods/chrome-launcher
   mkdir -p "$CHROME_DEST"
-  cp "$CHROME_SRC/main.js" "$CHROME_SRC/mod.json" "$CHROME_DEST/"
+  cp "$CHROME_SRC/commands.js" "$CHROME_SRC/main.js" "$CHROME_SRC/mod.json" "$CHROME_DEST/"
   mod_dirs+=("$CHROME_DEST")
   echo "installed: $CHROME_DEST"
 fi

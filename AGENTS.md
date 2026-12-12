@@ -38,3 +38,16 @@ A new runtime is a new entry there; its instruction file is this `AGENTS.md` or 
 
 If you are the owner (routing.toml says so), follow `.claude/CLAUDE.md` with your runtime in place of Claude
 and `.agents/skills/orch-workers/SKILL.md`.
+
+## Shared tooling maintenance
+
+For herdr-gsd-template, herdr-agent-kit and agent-token-stack, the user authorizes
+preparing a needed correction in a clean checkout, pushing a separate branch and
+opening a detailed PR or MR. Preserve unrelated edits and check for an existing
+proposal first. Describe the problem, reproduction, expected and actual behavior,
+changes, compatibility and validation. Use a draft for incomplete work and list
+what remains. If access fails, retain the patch and report the exact blocker.
+This permission excludes merge, release, deployment, force-push and disclosure
+of secrets or machine-specific data. Preserve this rule in the primary agent
+instructions of consuming projects, including installer and template updates.
+Keep existing instructions and prefer vendor-specific shims to the shared policy.

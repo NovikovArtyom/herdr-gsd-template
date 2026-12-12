@@ -47,7 +47,10 @@ for offset, name in enumerate(names):
         "id": name, "type": "block", "size": {"px": 38},
         "content": {"mod": name, "props": props},
     })
-    for file in ("mod.json", "main.js"):
+    assets = ["mod.json", "main.js"]
+    if name == "chrome-launcher":
+        assets.append("commands.js")
+    for file in assets:
         files[args.home / "mods" / name / file] = (mods / name / file).read_bytes()
 
 layout["name"] = "WSL Buttons"

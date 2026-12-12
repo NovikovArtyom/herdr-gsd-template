@@ -34,6 +34,7 @@ export default class WslLauncher extends View {
           // Without a Herdr SSH connection keep WSL alive for five minutes.
           const probe = await exec("wsl.exe", [...args, "/bin/true"], { timeout: 60000 });
           if (probe.code !== 0) throw new Error(probe.stderr || probe.stdout || "Ошибка запуска Ubuntu");
+          this.holding = true;
           this.stage = "Ubuntu · запущена (5 мин)";
           cx.notify();
           const hold = await exec("wsl.exe", [...args, "/bin/sleep", "300"], { timeout: 310000 });
@@ -54,6 +55,7 @@ export default class WslLauncher extends View {
       } catch (error) {
         this.error = String(error.message || error);
       } finally {
+        this.holding = false;
         this.stage = "";
         cx.notify();
       }
@@ -63,7 +65,7 @@ export default class WslLauncher extends View {
   render() {
     const t = theme();
     const { distro, machine } = props() || {};
-    const online = ready(machine);
+    const online = machine ? ready(machine) : this.holding;
     const error = !online && this.error;
     const hint = machine ? "Запустить " + distro + " и подключить " + machine
       : "Запустить " + distro + " и удерживать WSL активной 5 минут";
@@ -72,8 +74,11 @@ export default class WslLauncher extends View {
         .flex().items_center().text_size(12)
         .text_color(error ? t.blocked : t.foreground)
         .hover(s => s.bg(t.raised))
-        .tooltip(error || (online ? distro + " подключена" : hint))
+        .tooltip(error || (online && machine ? distro + " подключена" : hint))
+        .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
         .on_click((_event, cx) => this.launch(cx))
+        .child(div().mr(6).text_color(online ? t.done : this.stage ? t.working : t.dim)
+          .child(online ? "●" : "○"))
         .child(this.stage || (online ? "Ubuntu · подключена" : error ? "Ubuntu · повторить" : "Запустить Ubuntu · WSL"))
     );
   }
