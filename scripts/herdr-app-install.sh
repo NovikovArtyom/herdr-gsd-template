@@ -25,8 +25,14 @@ mkdir -p "$DEST"
 cp "$SRC/main.js" "$SRC/mod.json" "$DEST/"
 echo "installed: $DEST"
 
+FILES_SRC=$ROOT_DIR/herdr-app/files-custom
+FILES_DEST="$HOME_DIR/mods/files-custom"
+mkdir -p "$FILES_DEST"
+cp "$FILES_SRC/main.js" "$FILES_SRC/mod.json" "$FILES_SRC"/*.svg "$FILES_SRC"/*.txt "$FILES_DEST/"
+echo "installed: $FILES_DEST"
+
 CHROME_DISTRO=
-mod_dirs=("$DEST")
+mod_dirs=("$DEST" "$FILES_DEST")
 if [[ ${WSL_DISTRO_NAME:-} == Ubuntu* && ( -z "$APP" || "$APP" == *.exe ) ]]; then
   CHROME_DISTRO=$WSL_DISTRO_NAME
   CHROME_SRC=$ROOT_DIR/herdr-app/chrome-launcher
@@ -62,6 +68,9 @@ body["children"] = [c for c in body["children"] if c.get("id") != "mission-contr
     "content": {"mod": "gsd-mission-control"}}]
 main.pop("preview", None)
 main["name"] = "GSD Mission Control"
+files_block = find(main, "files")
+if files_block and files_block.get("type") == "block" and files_block.get("content", {}).get("mod") == "files":
+    files_block["content"]["mod"] = "files-custom"
 # Other installers (herdr-agent-kit's space-groups, agent-limits) edit this
 # layout's sidebar too. Keep their edits: a block whose mod they replaced keeps
 # it, a block they added stays after the same sibling.
