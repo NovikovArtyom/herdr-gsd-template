@@ -1,5 +1,7 @@
 # Herdr + GSD template
 
+[Open WSL files and folders in Windows Explorer](docs/wsl-links.md) with Ctrl+click. The standalone agent guide includes the required link rules.
+
 **Only need the Ubuntu WSL and Chrome buttons?** Follow the [standalone installation guide for agents](docs/wsl-buttons.md). No GSD or Mission Control setup is required.
 
 English | [Русский](README.ru.md)

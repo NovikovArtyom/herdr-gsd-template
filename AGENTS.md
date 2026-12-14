@@ -1,5 +1,7 @@
 # Worker instructions (any coding agent)
 
+For WSL Explorer links, follow [docs/wsl-links.md](docs/wsl-links.md), including the required global agent link rules and a fresh-session click test. Skip project setup and unrelated installers.
+
 For requests to install just the Ubuntu WSL and Chrome sidebar buttons, follow [docs/wsl-buttons.md](docs/wsl-buttons.md). Use only the standalone installer. Skip project setup, the overlay and the Mission Control installer.
 
 ## Publication safety (mandatory, read first)
